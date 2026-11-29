@@ -1,7 +1,14 @@
 from rest_framework import serializers
-from .models import Task
+from .models import Category, Product
 
-class TaskSerializer(serializers.ModelSerializer):
+class CategorySerializer(serializers.ModelSerializer):
     class Meta:
-        model = Task
+        model = Category
+        fields = "__all__"
+        
+        
+
+class ProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
         fields = "__all__"
