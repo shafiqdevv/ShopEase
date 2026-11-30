@@ -2,54 +2,14 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Star, ShoppingCart } from "lucide-react";
 
-const featuredProducts = [
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    category: "Electronics",
-    price: 89.99,
-    oldPrice: 119.99,
-    rating: 4.8,
-    reviews: 124,
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=800",
-  },
-  {
-    id: 2,
-    name: "Classic Wrist Watch",
-    category: "Accessories",
-    price: 129.99,
-    oldPrice: 159.99,
-    rating: 4.6,
-    reviews: 89,
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800",
-  },
-  {
-    id: 3,
-    name: "Premium Sneakers",
-    category: "Fashion",
-    price: 74.99,
-    oldPrice: 99.99,
-    rating: 4.9,
-    reviews: 210,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800",
-  },
-  {
-    id: 4,
-    name: "Modern Backpack",
-    category: "Accessories",
-    price: 59.99,
-    oldPrice: 79.99,
-    rating: 4.7,
-    reviews: 156,
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=800",
-  },
-];
+// TIP: Receive all products from App.jsx
+const FeaturedProducts = ({ products = [] }) => {
 
-const FeaturedProducts = () => {
+  // Show only featured products
+  const featuredProducts = products
+    .filter((product) => product.is_featured)
+    .slice(0, 4);
+
   const handleAddToCart = (product) => {
     console.log("Added to cart:", product);
   };
@@ -85,77 +45,97 @@ const FeaturedProducts = () => {
       {/* Products Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-        {featuredProducts.map((product) => (
-          <div
-            key={product.id}
-            className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300"
-          >
+        {featuredProducts.map((product) => {
 
-            {/* Product Image */}
-            <div className="relative h-64 overflow-hidden bg-gray-100">
-              <img
-                src={product.image}
-                alt={product.name}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
+          // Calculate discounted price
+          const discountedPrice =
+            product.price - (product.price * product.discount) / 100;
 
-              <span className="absolute top-4 left-4 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                Featured
-              </span>
-            </div>
+          return (
+            <div
+              key={product.id}
+              className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300"
+            >
 
-            {/* Product Information */}
-            <div className="p-5">
+              {/* Product Image */}
+              <div className="relative h-64 overflow-hidden bg-gray-100">
+                <img
+                  src={product.image}
+                  alt={product.title}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
 
-              <p className="text-xs text-gray-400 mb-2">
-                {product.category}
-              </p>
-
-              <h3 className="text-base font-semibold text-gray-900 mb-3">
-                {product.name}
-              </h3>
-
-              {/* Rating */}
-              <div className="flex items-center gap-2 mb-4">
-                <div className="flex items-center gap-1 text-yellow-500">
-                  <Star size={15} fill="currentColor" />
-                  <span className="text-sm font-medium text-gray-700">
-                    {product.rating}
-                  </span>
-                </div>
-
-                <span className="text-xs text-gray-400">
-                  ({product.reviews} reviews)
+                <span className="absolute top-4 left-4 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                  Featured
                 </span>
+
+                {/* Discount Badge */}
+                {product.discount > 0 && (
+                  <span className="absolute top-4 right-4 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                    {product.discount}% OFF
+                  </span>
+                )}
               </div>
 
-              {/* Price and Add to Cart */}
-              <div className="flex items-center justify-between gap-2">
+              {/* Product Information */}
+              <div className="p-5">
 
-                <div>
-                  <span className="text-lg font-bold text-gray-900">
-                    ${product.price}
-                  </span>
+                <p className="text-xs text-gray-400 mb-2">
+                  {product.category_name || product.category}
+                </p>
 
-                  <span className="text-sm text-gray-400 line-through ml-2">
-                    ${product.oldPrice}
-                  </span>
+                <h3 className="text-base font-semibold text-gray-900 mb-3">
+                  {product.title}
+                </h3>
+
+                {/* Rating */}
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex items-center gap-1 text-yellow-500">
+                    <Star size={15} fill="currentColor" />
+                    <span className="text-sm font-medium text-gray-700">
+                      {product.rate}
+                    </span>
+                  </div>
                 </div>
 
-                <button
-                  onClick={() => handleAddToCart(product)}
-                  aria-label={`Add ${product.name} to cart`}
-                  className="w-10 h-10 rounded-full bg-gray-100 hover:bg-blue-600 hover:text-white flex items-center justify-center transition-colors"
-                >
-                  <ShoppingCart size={18} />
-                </button>
+                {/* Price and Add to Cart */}
+                <div className="flex items-center justify-between gap-2">
 
+                  <div>
+                    <span className="text-lg font-bold text-gray-900">
+                      ${discountedPrice.toFixed(2)}
+                    </span>
+
+                    {product.discount > 0 && (
+                      <span className="text-sm text-gray-400 line-through ml-2">
+                        ${Number(product.price).toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => handleAddToCart(product)}
+                    aria-label={`Add ${product.title} to cart`}
+                    className="w-10 h-10 rounded-full bg-gray-100 hover:bg-blue-600 hover:text-white flex items-center justify-center transition-colors"
+                  >
+                    <ShoppingCart size={18} />
+                  </button>
+
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
 
       </div>
+
+      {/* Empty State */}
+      {featuredProducts.length === 0 && (
+        <p className="text-center text-gray-500 py-10">
+          No featured products available.
+        </p>
+      )}
+
     </section>
   );
 };

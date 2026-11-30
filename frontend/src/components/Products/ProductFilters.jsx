@@ -2,17 +2,11 @@
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 
-const ProductFilters = ({ filters, setFilters }) => {
+// TIP: Receive categories from ProductsPage
+const ProductFilters = ({ filters, setFilters, categories = [] }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const categories = [
-    "All",
-    "Electronics",
-    "Fashion",
-    "Accessories",
-    "Home & Living",
-  ];
-
+  // Update a filter
   const updateFilter = (key, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -20,6 +14,7 @@ const ProductFilters = ({ filters, setFilters }) => {
     }));
   };
 
+  // Reset all filters
   const resetFilters = () => {
     setFilters({
       category: "All",
@@ -46,7 +41,11 @@ const ProductFilters = ({ filters, setFilters }) => {
       </button>
 
       {/* Filters Content */}
-      <div className={`${isOpen ? "block" : "hidden"} rounded-xl border border-gray-200 bg-white p-5 lg:block`}>
+      <div
+        className={`${
+          isOpen ? "block" : "hidden"
+        } rounded-xl border border-gray-200 bg-white p-5 lg:block`}
+      >
 
         <div className="mb-5 flex items-center justify-between">
           <h3 className="text-lg font-semibold">Filters</h3>
@@ -64,22 +63,39 @@ const ProductFilters = ({ filters, setFilters }) => {
           <h4 className="mb-3 font-medium">Categories</h4>
 
           <div className="space-y-3">
+
+            {/* All Categories */}
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-600">
+              <input
+                type="radio"
+                name="category"
+                checked={filters.category === "All"}
+                onChange={() => updateFilter("category", "All")}
+                className="accent-blue-600"
+              />
+              All Categories
+            </label>
+
+            {/* Categories from Django API */}
             {categories.map((category) => (
               <label
-                key={category}
+                key={category.id}
                 className="flex cursor-pointer items-center gap-2 text-sm text-gray-600"
               >
                 <input
                   type="radio"
                   name="category"
-                  checked={filters.category === category}
-                  onChange={() => updateFilter("category", category)}
+                  checked={String(filters.category) === String(category.id)}
+                  onChange={() =>
+                    updateFilter("category", category.id)
+                  }
                   className="accent-blue-600"
                 />
 
-                {category}
+                {category.name}
               </label>
             ))}
+
           </div>
         </div>
 

@@ -1,13 +1,19 @@
 
 import ProductCard from "./ProductCard";
 
-const ProductGrid = ({ products, onAddToCart }) => {
+const ProductGrid = ({
+  products,
+  onAddToCart,
+  onUpdate,
+  onDelete,
+}) => {
   if (!products || products.length === 0) {
     return (
       <div className="py-16 text-center">
         <h3 className="text-xl font-semibold text-gray-700">
           No products found
         </h3>
+
         <p className="mt-2 text-gray-500">
           Try changing your search or filters.
         </p>
@@ -22,6 +28,8 @@ const ProductGrid = ({ products, onAddToCart }) => {
           key={product.id}
           product={product}
           onAddToCart={onAddToCart}
+          onUpdate={onUpdate}
+          onDelete={onDelete}
         />
       ))}
     </div>

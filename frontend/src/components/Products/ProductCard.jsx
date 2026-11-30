@@ -1,13 +1,28 @@
 
 import { Link } from "react-router-dom";
-import { Heart, ShoppingCart, Star } from "lucide-react";
+import {
+  Heart,
+  ShoppingCart,
+  Star,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 
 import { useWishlist } from "../../context/WishlistContext";
 
-const ProductCard = ({ product, onAddToCart }) => {
+const ProductCard = ({
+  product,
+  onAddToCart,
+  onUpdate,
+  onDelete,
+}) => {
   const { toggleWishlist, isInWishlist } = useWishlist();
 
   const isWishlisted = isInWishlist(product.id);
+
+  const discountPrice =
+    Number(product.price) -
+    (Number(product.price) * Number(product.discount)) / 100;
 
   return (
     <div className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
@@ -17,7 +32,7 @@ const ProductCard = ({ product, onAddToCart }) => {
         <Link to={`/products/${product.id}`}>
           <img
             src={product.image}
-            alt={product.name}
+            alt={product.title}
             className="h-56 w-full object-cover transition duration-300 group-hover:scale-105"
           />
         </Link>
@@ -26,12 +41,7 @@ const ProductCard = ({ product, onAddToCart }) => {
         <button
           type="button"
           onClick={() => toggleWishlist(product)}
-          aria-label={
-            isWishlisted
-              ? "Remove from wishlist"
-              : "Add to wishlist"
-          }
-          className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-md transition hover:scale-110"
+          className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-md"
         >
           <Heart
             size={20}
@@ -46,51 +56,72 @@ const ProductCard = ({ product, onAddToCart }) => {
 
       {/* Product Info */}
       <div className="p-4">
-        <p className="text-xs text-blue-600">
-          {product.category}
-        </p>
 
-        <Link to={`/products/${product.id}`}>
-          <h3 className="mt-1 font-semibold text-gray-900 hover:text-blue-600">
-            {product.name}
-          </h3>
-        </Link>
+        <h3 className="font-semibold text-gray-900">
+          {product.title}
+        </h3>
 
         {/* Rating */}
         <div className="mt-2 flex items-center gap-1 text-yellow-500">
           <Star size={15} fill="currentColor" />
 
           <span className="text-sm text-gray-700">
-            {product.rating}
-          </span>
-
-          <span className="text-xs text-gray-400">
-            ({product.reviews})
+            {product.rate}
           </span>
         </div>
 
         {/* Price */}
-        <div className="mt-3 flex items-center justify-between">
-          <div>
-            <span className="font-bold text-gray-900">
-              ${product.price}
-            </span>
-
-            {product.oldPrice && (
-              <span className="ml-2 text-sm text-gray-400 line-through">
-                ${product.oldPrice}
+        <div className="mt-3">
+          {product.discount > 0 ? (
+            <>
+              <span className="font-bold text-gray-900">
+                ${discountPrice.toFixed(2)}
               </span>
-            )}
-          </div>
 
+              <span className="ml-2 text-sm text-gray-400 line-through">
+                ${Number(product.price).toFixed(2)}
+              </span>
+            </>
+          ) : (
+            <span className="font-bold text-gray-900">
+              ${Number(product.price).toFixed(2)}
+            </span>
+          )}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="mt-4 flex items-center justify-between gap-2">
+
+          {/* Add to Cart */}
           <button
             type="button"
             onClick={() => onAddToCart(product)}
-            className="rounded-lg bg-gray-900 p-2 text-white transition hover:bg-blue-600"
+            className="rounded-lg bg-gray-900 p-2 text-white hover:bg-blue-600"
             aria-label="Add to cart"
           >
             <ShoppingCart size={18} />
           </button>
+
+          {/* Update */}
+          <button
+            type="button"
+            onClick={() => onUpdate(product)}
+            className="rounded-lg bg-blue-100 p-2 text-blue-600 hover:bg-blue-200"
+            aria-label="Edit product"
+          >
+            <Pencil size={18} />
+          </button>
+
+          {/* Delete */}
+          <button
+            type="button"
+            onClick={() => onDelete(product.id)}
+            className="rounded-lg bg-red-100 p-2 text-red-600 hover:bg-red-200"
+            aria-label="Delete product"
+          >
+            <Trash2 size={18} />
+          </button>
+
         </div>
       </div>
     </div>

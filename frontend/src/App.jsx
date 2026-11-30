@@ -1,4 +1,9 @@
 import { Routes, Route } from "react-router-dom";
+import { useEffect, useState } from "react";
+
+// API Services
+import { getCategories } from "./services/categoryService";
+import { getProducts } from "./services/productService";
 
 // Navbar
 import Navbar from "./components/Navbar/Navbar";
@@ -12,51 +17,124 @@ import PromotionalBanner from "./components/Home/PromotionalBanner";
 import Newsletter from "./components/Home/Newsletter";
 
 // Pages
+import CategoriesPage from "./pages/CategoriesPage";
 import ProductsPage from "./pages/ProductsPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
 import CartPage from "./pages/CartPage";
 import WishlistPage from "./pages/WishlistPage";
-
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
 
 // Home Page
-const HomePage = () => {
+// TIP: Pass shared data to components that need it.
+const HomePage = ({ categories, products }) => {
   return (
     <>
       <HeroSection />
-      <CategorySection />
-      <FeaturedProducts />
-      <NewArrivals />
+
+      <CategorySection categories={categories} />
+
+      <FeaturedProducts products={products} />
+
+      <NewArrivals products={products} />
+
       <PromotionalBanner />
+
       <Newsletter />
     </>
   );
 };
 
-// App
-const App = () => {
+// Main App
+function App() {
+  // Shared categories and products
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+
+  // Loading state
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch categories and products from Django
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const [categoryResponse, productResponse] = await Promise.all([
+          getCategories(),
+          getProducts(),
+        ]);
+
+        // Save API data in state
+        setCategories(categoryResponse.data);
+        setProducts(productResponse.data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadData();
+  }, []);
+
+  // Show loading while fetching data
+  if (isLoading) {
+    return <p>Loading...</p>;
+  }
+
   return (
     <>
       <Navbar />
 
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        {/* Home Page */}
+        <Route
+          path="/"
+          element={<HomePage categories={categories} products={products} />}
+        />
 
-        <Route path="/products" element={<ProductsPage />} />
+        {/* Products Page */}
+        <Route
+          path="/products"
+          element={
+            <ProductsPage
+              categories={categories}
+              products={products}
+              setProducts={setProducts}
+            />
+          }
+        />
 
-        <Route path="/products/:id" element={<ProductDetailsPage />} />
+        {/* Product Details */}
+        <Route
+          path="/products/:id"
+          element={<ProductDetailsPage products={products} />}
+        />
 
+        {/* Categories Page */}
+        <Route
+          path="/categories"
+          element={
+            <CategoriesPage
+              categories={categories}
+              setCategories={setCategories}
+            />
+          }
+        />
+
+        {/* Cart */}
         <Route path="/cart" element={<CartPage />} />
 
+        {/* Wishlist */}
         <Route path="/wishlist" element={<WishlistPage />} />
 
+        {/* Checkout */}
         <Route path="/checkout" element={<CheckoutPage />} />
 
+        {/* Order Success */}
         <Route path="/order-success" element={<OrderSuccessPage />} />
       </Routes>
     </>
   );
-};
+}
 
 export default App;
