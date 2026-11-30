@@ -1,7 +1,8 @@
-
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from .models import Category, Product
 from .serializers import CategorySerializer, ProductSerializer
+from rest_framework.generics import CreateAPIView
+from .serializers import RegisterSerializer
 
 
 class CategoryListCreateView(ListCreateAPIView):
@@ -53,3 +54,6 @@ class ProductListCreateView(ListCreateAPIView):
 class ProductDetailView(RetrieveUpdateDestroyAPIView):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
+
+class RegisterView(CreateAPIView):
+    serializer_class = RegisterSerializer
