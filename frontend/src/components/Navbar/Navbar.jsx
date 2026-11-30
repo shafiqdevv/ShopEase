@@ -9,19 +9,19 @@ import {
   UserRound,
   Menu,
   X,
+  LogOut,
 } from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
+import { useAuth } from "../../context/AuthContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Cart Context
   const { cartCount } = useCart();
-
-  // Wishlist Context
   const { wishlistCount } = useWishlist();
+  const { isAuthenticated, logout } = useAuth();
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -29,6 +29,11 @@ const Navbar = () => {
     { name: "Categories", path: "/categories" },
     { name: "About", path: "/about" },
   ];
+
+  const handleLogout = () => {
+    logout();
+    setIsOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white">
@@ -98,13 +103,33 @@ const Navbar = () => {
             )}
           </Link>
 
-          <Link
-            to="/login"
-            aria-label="Account"
-            className="hidden text-gray-700 hover:text-blue-600 sm:block"
-          >
-            <UserRound size={21} />
-          </Link>
+          {/* Account */}
+          {isAuthenticated ? (
+            <button
+              onClick={handleLogout}
+              aria-label="Logout"
+              className="hidden items-center gap-2 text-sm font-medium text-gray-700 hover:text-red-600 sm:flex"
+            >
+              <LogOut size={21} />
+              Logout
+            </button>
+          ) : (
+            <div className="hidden items-center gap-3 sm:flex">
+              <Link
+                to="/login"
+                className="text-sm font-medium text-gray-700 hover:text-blue-600"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
 
           {/* Mobile Menu Button */}
           <button
@@ -142,25 +167,39 @@ const Navbar = () => {
               <Link
                 to="/wishlist"
                 onClick={() => setIsOpen(false)}
-                aria-label={`Wishlist, ${wishlistCount} items`}
-                className="relative"
+                aria-label="Wishlist"
               >
                 <Heart size={21} />
-
-                {wishlistCount > 0 && (
-                  <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">
-                    {wishlistCount > 99 ? "99+" : wishlistCount}
-                  </span>
-                )}
               </Link>
 
-              <Link
-                to="/login"
-                onClick={() => setIsOpen(false)}
-                aria-label="Account"
-              >
-                <UserRound size={21} />
-              </Link>
+              {/* Mobile Account */}
+              {isAuthenticated ? (
+                <button
+                  onClick={handleLogout}
+                  aria-label="Logout"
+                  className="text-red-600"
+                >
+                  <LogOut size={21} />
+                </button>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Login"
+                  >
+                    <UserRound size={21} />
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={() => setIsOpen(false)}
+                    className="text-sm font-medium text-blue-600"
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
 
               <button aria-label="Search">
                 <Search size={21} />

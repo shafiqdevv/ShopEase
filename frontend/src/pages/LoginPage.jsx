@@ -3,9 +3,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ShoppingBag, Eye, EyeOff } from "lucide-react";
 import { loginUser } from "../services/authService";
+import { useAuth } from "../context/AuthContext";
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
@@ -26,11 +28,9 @@ const LoginPage = () => {
         password,
       });
 
-      // Save JWT tokens
-      localStorage.setItem("access", response.data.access);
-      localStorage.setItem("refresh", response.data.refresh);
+      // Update authentication state
+      login(response.data.access, response.data.refresh);
 
-      // Redirect to home page
       navigate("/");
     } catch (error) {
       setError(
@@ -46,7 +46,6 @@ const LoginPage = () => {
     <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-12">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
 
-        {/* Header */}
         <div className="mb-8 text-center">
           <ShoppingBag className="mx-auto h-12 w-12 text-blue-600" />
 
@@ -59,9 +58,7 @@ const LoginPage = () => {
           </p>
         </div>
 
-        {/* Login Form */}
         <form onSubmit={handleSubmit}>
-
           {/* Username */}
           <div className="mb-5">
             <label className="mb-2 block font-medium text-gray-700">
@@ -104,7 +101,7 @@ const LoginPage = () => {
             </div>
           </div>
 
-          {/* Error Message */}
+          {/* Error */}
           {error && (
             <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
               {error}
@@ -121,7 +118,6 @@ const LoginPage = () => {
           </button>
         </form>
 
-        {/* Register Link */}
         <p className="mt-8 text-center text-gray-600">
           Don't have an account?{" "}
           <Link

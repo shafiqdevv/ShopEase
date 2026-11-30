@@ -27,6 +27,7 @@ import OrderSuccessPage from "./pages/OrderSuccessPage";
 import AboutPage from "./pages/AboutPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import ProtectedRoute from "./components/Routes/ProtectedRoute";
 
 // Home Page
 // TIP: Pass shared data to components that need it.
@@ -94,7 +95,6 @@ function App() {
           path="/"
           element={<HomePage categories={categories} products={products} />}
         />
-
         {/* Products Page */}
         <Route
           path="/products"
@@ -106,13 +106,11 @@ function App() {
             />
           }
         />
-
         {/* Product Details */}
         <Route
           path="/products/:id"
           element={<ProductDetailsPage products={products} />}
         />
-
         {/* Categories Page */}
         <Route
           path="/categories"
@@ -123,25 +121,19 @@ function App() {
             />
           }
         />
-
         //About page
         <Route path="/about" element={<AboutPage />} />
-
         {/* Cart */}
         <Route path="/cart" element={<CartPage />} />
-
         {/* Wishlist */}
         <Route path="/wishlist" element={<WishlistPage />} />
-
-        {/* Checkout */}
-        <Route path="/checkout" element={<CheckoutPage />} />
-
-        {/* Order Success */}
-        <Route path="/order-success" element={<OrderSuccessPage />} />
-
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/order-success" element={<OrderSuccessPage />} />
+        </Route>
         //Login page
         <Route path="/login" element={<LoginPage />} />
-
         //Register page
         <Route path="/register" element={<RegisterPage />} />
       </Routes>
