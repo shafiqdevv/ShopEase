@@ -24,6 +24,7 @@ import CartPage from "./pages/CartPage";
 import WishlistPage from "./pages/WishlistPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
+import AboutPage from "./pages/AboutPage";
 
 // Home Page
 // TIP: Pass shared data to components that need it.
@@ -120,6 +121,9 @@ function App() {
             />
           }
         />
+
+        //About page
+        <Route path="/about" element={<AboutPage />} />
 
         {/* Cart */}
         <Route path="/cart" element={<CartPage />} />

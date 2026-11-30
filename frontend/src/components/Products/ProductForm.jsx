@@ -2,43 +2,49 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
+const initialFormData = {
+  title: "",
+  category: "",
+  description: "",
+  image: "",
+  price: "",
+  rate: 0,
+  discount: 0,
+  is_featured: false,
+  is_new: false,
+  is_popular: false,
+};
+
 const ProductForm = ({
   isOpen,
   onClose,
   onSubmit,
   categories = [],
+  editingProduct,
 }) => {
-  const [formData, setFormData] = useState({
-    title: "",
-    category: "",
-    description: "",
-    image: "",
-    price: "",
-    rate: 0,
-    discount: 0,
-    is_featured: false,
-    is_new: false,
-    is_popular: false,
-  });
+  const [formData, setFormData] = useState(initialFormData);
 
-  // Reset form whenever it opens
+  // Fill form when editing, reset when creating
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && editingProduct) {
       setFormData({
-        title: "",
-        category: "",
-        description: "",
-        image: "",
-        price: "",
-        rate: 0,
-        discount: 0,
-        is_featured: false,
-        is_new: false,
-        is_popular: false,
+        title: editingProduct.title || "",
+        category: editingProduct.category || "",
+        description: editingProduct.description || "",
+        image: editingProduct.image || "",
+        price: editingProduct.price || "",
+        rate: editingProduct.rate ?? 0,
+        discount: editingProduct.discount ?? 0,
+        is_featured: editingProduct.is_featured ?? false,
+        is_new: editingProduct.is_new ?? false,
+        is_popular: editingProduct.is_popular ?? false,
       });
+    } else if (isOpen) {
+      setFormData(initialFormData);
     }
-  }, [isOpen]);
+  }, [isOpen, editingProduct]);
 
+  // Handle input changes
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -48,6 +54,7 @@ const ProductForm = ({
     }));
   };
 
+  // Submit form
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -64,11 +71,13 @@ const ProductForm = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
 
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-bold">Create Product</h2>
+          <h2 className="text-xl font-bold">
+            {editingProduct ? "Update Product" : "Create Product"}
+          </h2>
 
           <button
             type="button"
@@ -143,7 +152,7 @@ const ProductForm = ({
             type="number"
             name="rate"
             placeholder="Rating (0-5)"
-            // value={formData.rate}
+            value={formData.rate}
             onChange={handleChange}
             min="0"
             max="5"
@@ -155,7 +164,7 @@ const ProductForm = ({
             type="number"
             name="discount"
             placeholder="Discount (%)"
-            // value={formData.discount}
+            value={formData.discount}
             onChange={handleChange}
             min="0"
             max="100"
@@ -193,9 +202,9 @@ const ProductForm = ({
 
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-gray-800"
+              className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
             >
-              Create Product
+              {editingProduct ? "Update Product" : "Create Product"}
             </button>
           </div>
         </form>
