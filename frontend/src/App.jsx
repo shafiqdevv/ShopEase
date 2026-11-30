@@ -25,6 +25,8 @@ import WishlistPage from "./pages/WishlistPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
 import AboutPage from "./pages/AboutPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 
 // Home Page
 // TIP: Pass shared data to components that need it.
@@ -136,6 +138,12 @@ function App() {
 
         {/* Order Success */}
         <Route path="/order-success" element={<OrderSuccessPage />} />
+
+        //Login page
+        <Route path="/login" element={<LoginPage />} />
+
+        //Register page
+        <Route path="/register" element={<RegisterPage />} />
       </Routes>
     </>
   );
