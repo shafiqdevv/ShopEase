@@ -147,3 +147,11 @@ REST_FRAMEWORK = {
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+
+
+
+
+
+# yby#q0w2$r_1=fae-7kt1+%m*xk2hdm40g=)0jfg%o1!8je%$m
