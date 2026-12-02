@@ -2,11 +2,9 @@
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 
-// TIP: Receive categories from ProductsPage
 const ProductFilters = ({ filters, setFilters, categories = [] }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Update a filter
   const updateFilter = (key, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -14,7 +12,6 @@ const ProductFilters = ({ filters, setFilters, categories = [] }) => {
     }));
   };
 
-  // Reset all filters
   const resetFilters = () => {
     setFilters({
       category: "All",
@@ -22,6 +19,14 @@ const ProductFilters = ({ filters, setFilters, categories = [] }) => {
       maxPrice: "",
       rating: "All",
     });
+  };
+
+  // Check whether a category is selected
+  const isCategorySelected = (category) => {
+    return (
+      String(filters.category) === String(category.id) ||
+      String(filters.category) === String(category.slug)
+    );
   };
 
   return (
@@ -64,7 +69,6 @@ const ProductFilters = ({ filters, setFilters, categories = [] }) => {
 
           <div className="space-y-3">
 
-            {/* All Categories */}
             <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-600">
               <input
                 type="radio"
@@ -76,7 +80,6 @@ const ProductFilters = ({ filters, setFilters, categories = [] }) => {
               All Categories
             </label>
 
-            {/* Categories from Django API */}
             {categories.map((category) => (
               <label
                 key={category.id}
@@ -85,9 +88,9 @@ const ProductFilters = ({ filters, setFilters, categories = [] }) => {
                 <input
                   type="radio"
                   name="category"
-                  checked={String(filters.category) === String(category.id)}
+                  checked={isCategorySelected(category)}
                   onChange={() =>
-                    updateFilter("category", category.id)
+                    updateFilter("category", category.slug)
                   }
                   className="accent-blue-600"
                 />

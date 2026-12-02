@@ -1,5 +1,6 @@
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 
 import ProductFilters from "../components/Products/ProductFilters";
@@ -20,12 +21,46 @@ const ProductsPage = ({
   categories = [],
   setProducts,
 }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const categoryFromURL = searchParams.get("category");
+
   const [filters, setFilters] = useState({
-    category: "All",
+    category: categoryFromURL || "All",
     minPrice: "",
     maxPrice: "",
     rating: "All",
   });
+
+  // Sync category filter with URL
+  useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      category: categoryFromURL || "All",
+    }));
+  }, [categoryFromURL]);
+
+  // Update URL when category filter changes
+  const handleSetFilters = (nextFilters) => {
+    setFilters(nextFilters);
+
+    if (nextFilters.category === "All") {
+      searchParams.delete("category");
+    } else {
+      const selectedCategory = categories.find(
+        (category) =>
+          String(category.id) === String(nextFilters.category) ||
+          category.slug === nextFilters.category
+      );
+
+      searchParams.set(
+        "category",
+        selectedCategory?.slug || nextFilters.category
+      );
+    }
+
+    setSearchParams(searchParams);
+  };
 
   const [sortBy, setSortBy] = useState("featured");
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -34,30 +69,25 @@ const ProductsPage = ({
 
   const { addToCart } = useCart();
 
-  // Add to Cart
   const handleAddToCart = (product) => {
     addToCart(product);
   };
 
-  // Open Create Form
   const handleCreateClick = () => {
     setEditingProduct(null);
     setIsFormOpen(true);
   };
 
-  // Open Update Form
   const handleUpdateClick = (product) => {
     setEditingProduct(product);
     setIsFormOpen(true);
   };
 
-  // Create or Update Product
   const handleSubmitProduct = async (productData) => {
     try {
       setIsSubmitting(true);
 
       if (editingProduct) {
-        // Update Product
         const response = await updateProduct(
           editingProduct.id,
           productData
@@ -71,7 +101,6 @@ const ProductsPage = ({
           )
         );
       } else {
-        // Create Product
         const response = await createProduct(productData);
 
         setProducts((prev) => [...prev, response.data]);
@@ -88,7 +117,6 @@ const ProductsPage = ({
     }
   };
 
-  // Delete Product
   const handleDeleteProduct = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?"
@@ -113,15 +141,24 @@ const ProductsPage = ({
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    // Category Filter
     if (filters.category !== "All") {
-      result = result.filter(
-        (product) =>
-          String(product.category) === String(filters.category)
-      );
+      result = result.filter((product) => {
+        const productCategory =
+          typeof product.category === "object"
+            ? product.category?.slug
+            : product.category;
+
+        return (
+          String(productCategory) === String(filters.category) ||
+          String(product.category) === String(
+            categories.find(
+              (category) => category.slug === filters.category
+            )?.id
+          )
+        );
+      });
     }
 
-    // Minimum Price
     if (filters.minPrice !== "") {
       result = result.filter(
         (product) =>
@@ -129,7 +166,6 @@ const ProductsPage = ({
       );
     }
 
-    // Maximum Price
     if (filters.maxPrice !== "") {
       result = result.filter(
         (product) =>
@@ -137,7 +173,6 @@ const ProductsPage = ({
       );
     }
 
-    // Rating Filter
     if (filters.rating !== "All") {
       result = result.filter(
         (product) =>
@@ -145,7 +180,6 @@ const ProductsPage = ({
       );
     }
 
-    // Sorting
     switch (sortBy) {
       case "price-low":
         result.sort((a, b) => Number(a.price) - Number(b.price));
@@ -171,13 +205,12 @@ const ProductsPage = ({
     }
 
     return result;
-  }, [products, filters, sortBy]);
+  }, [products, filters, sortBy, categories]);
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
 
-        {/* Page Header */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
@@ -189,7 +222,6 @@ const ProductsPage = ({
             </p>
           </div>
 
-          {/* Create Product */}
           <button
             onClick={handleCreateClick}
             className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
@@ -201,14 +233,12 @@ const ProductsPage = ({
 
         <div className="flex flex-col gap-8 lg:flex-row">
 
-          {/* Filters */}
           <ProductFilters
             filters={filters}
-            setFilters={setFilters}
+            setFilters={handleSetFilters}
             categories={categories}
           />
 
-          {/* Products */}
           <div className="min-w-0 flex-1">
 
             <ProductSort
@@ -228,7 +258,6 @@ const ProductsPage = ({
         </div>
       </div>
 
-      {/* Product Form */}
       <ProductForm
         isOpen={isFormOpen}
         onClose={() => {
@@ -240,7 +269,6 @@ const ProductsPage = ({
         editingProduct={editingProduct}
       />
 
-      {/* Loading */}
       {isSubmitting && (
         <div className="fixed bottom-5 right-5 rounded-lg bg-black px-4 py-3 text-white">
           Saving product...
