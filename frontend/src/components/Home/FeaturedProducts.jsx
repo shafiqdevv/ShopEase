@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { ArrowRight, Star, ShoppingCart } from "lucide-react";
+import { useCart } from "../../context/CartContext";
 
 // TIP: Receive all products from App.jsx
 const FeaturedProducts = ({ products = [] }) => {
@@ -9,8 +10,9 @@ const FeaturedProducts = ({ products = [] }) => {
     .filter((product) => product.is_featured)
     .slice(0, 4);
 
+  const { addToCart } = useCart(); // TIP: Get addToCart from CartContext
   const handleAddToCart = (product) => {
-    console.log("Added to cart:", product);
+    addToCart(product);
   };
 
   return (

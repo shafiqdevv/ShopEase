@@ -1,14 +1,19 @@
 
 import { Link } from "react-router-dom";
 import { ArrowRight, Star, ShoppingCart } from "lucide-react";
+import { useCart } from "../../context/CartContext";
 
 const NewArrivals = ({ products = [] }) => {
+  
+
   const newProducts = products
     .filter((product) => product.is_new)
     .slice(0, 4);
 
+  const { addToCart } = useCart(); // TIP: Get addToCart from CartContext
+  // TIP: Add the selected product to the global cart
   const handleAddToCart = (product) => {
-    console.log("Added to cart:", product);
+    addToCart(product);
   };
 
   return (
@@ -50,7 +55,7 @@ const NewArrivals = ({ products = [] }) => {
               key={product.id}
               className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300"
             >
-              {/* Product Image */}
+              {/* TIP: Link product image to its details page */}
               <Link to={`/products/${product.id}`}>
                 <div className="relative h-64 overflow-hidden bg-gray-100 cursor-pointer">
                   <img
@@ -77,6 +82,7 @@ const NewArrivals = ({ products = [] }) => {
                   {product.category_name || `Category #${product.category}`}
                 </p>
 
+                {/* TIP: Link product title to its details page */}
                 <Link to={`/products/${product.id}`}>
                   <h3 className="text-base font-semibold text-gray-900 mb-3 hover:text-blue-600 transition-colors">
                     {product.title}
