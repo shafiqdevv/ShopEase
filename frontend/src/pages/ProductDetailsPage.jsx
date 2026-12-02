@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 
 import ProductGallery from "../components/Products/ProductGallery";
@@ -9,102 +9,23 @@ import RelatedProducts from "../components/ProductDetails/RelatedProducts";
 
 import { useCart } from "../context/CartContext";
 
-// Temporary Mock Data
-const products = [
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    category: "Electronics",
-    price: 89,
-    oldPrice: 120,
-    rating: 4.8,
-    reviews: 120,
-    description:
-      "Experience premium sound quality with these wireless headphones. Designed for comfort and excellent audio performance.",
-    image: "/images/headphones.jpg",
-    images: [
-      "/images/headphones.jpg",
-      "/images/headphones-2.jpg",
-      "/images/headphones-3.jpg",
-    ],
-  },
-  {
-    id: 2,
-    name: "Smart Watch",
-    category: "Electronics",
-    price: 150,
-    oldPrice: 180,
-    rating: 4.5,
-    reviews: 90,
-    description:
-      "Track your fitness, monitor your activity, and stay connected with this modern smart watch.",
-    image: "/images/watch.jpg",
-    images: [
-      "/images/watch.jpg",
-      "/images/watch-2.jpg",
-    ],
-  },
-  {
-    id: 3,
-    name: "Classic T-Shirt",
-    category: "Fashion",
-    price: 25,
-    oldPrice: 35,
-    rating: 4.2,
-    reviews: 65,
-    description:
-      "A comfortable classic T-shirt made for everyday use.",
-    image: "/images/tshirt.jpg",
-    images: [
-      "/images/tshirt.jpg",
-    ],
-  },
-  {
-    id: 4,
-    name: "Leather Backpack",
-    category: "Accessories",
-    price: 75,
-    oldPrice: 95,
-    rating: 4.7,
-    reviews: 80,
-    description:
-      "A stylish and practical backpack with enough space for your daily essentials.",
-    image: "/images/backpack.jpg",
-    images: [
-      "/images/backpack.jpg",
-    ],
-  },
-  {
-    id: 5,
-    name: "Desk Lamp",
-    category: "Home & Living",
-    price: 45,
-    oldPrice: 60,
-    rating: 3.9,
-    reviews: 40,
-    description:
-      "A modern desk lamp that provides comfortable lighting for your workspace.",
-    image: "/images/lamp.jpg",
-    images: [
-      "/images/lamp.jpg",
-    ],
-  },
-];
-
-const ProductDetailsPage = () => {
+const ProductDetailsPage = ({ products = [] }) => {
   const { id } = useParams();
-
   const { addToCart } = useCart();
 
   const [quantity, setQuantity] = useState(1);
 
-  // Find Current Product
-  const product = products.find(
-    (item) => item.id === Number(id)
+  // Find product from Django API data
+  const apiProduct = products.find(
+    (item) => String(item.id) === String(id)
   );
 
+  useEffect(() => {
+    setQuantity(1);
+  }, [id]);
+
   // Product Not Found
-  if (!product) {
+  if (!apiProduct) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <h1 className="text-2xl font-bold text-gray-900">
@@ -121,16 +42,59 @@ const ProductDetailsPage = () => {
     );
   }
 
-  // Related Products
-  const relatedProducts = products.filter(
-    (item) =>
-      item.category === product.category &&
-      item.id !== product.id
-  );
+  // Convert Django product data to detail-page format
+  const discount = Number(apiProduct.discount || 0);
+  const originalPrice = Number(apiProduct.price || 0);
+
+  const product = {
+    ...apiProduct,
+
+    name: apiProduct.title || apiProduct.name,
+    rating: Number(apiProduct.rate || 0),
+
+    oldPrice: discount > 0 ? originalPrice : null,
+
+    price:
+      originalPrice -
+      (originalPrice * discount) / 100,
+
+    images:
+      apiProduct.images?.length > 0
+        ? apiProduct.images
+        : apiProduct.image
+          ? [apiProduct.image]
+          : [],
+
+    reviews: apiProduct.reviews || 0,
+  };
+
+  // Find Related Products
+  const relatedProducts = products
+    .filter((item) => {
+      const currentCategory =
+        typeof apiProduct.category === "object"
+          ? apiProduct.category?.id
+          : apiProduct.category;
+
+      const itemCategory =
+        typeof item.category === "object"
+          ? item.category?.id
+          : item.category;
+
+      return (
+        String(itemCategory) === String(currentCategory) &&
+        String(item.id) !== String(apiProduct.id)
+      );
+    })
+    .map((item) => ({
+      ...item,
+      name: item.title || item.name,
+      rating: Number(item.rate || 0),
+    }));
 
   // Add to Cart
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    addToCart(apiProduct, quantity);
   };
 
   return (

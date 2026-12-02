@@ -5,8 +5,7 @@ const ProductGrid = ({
   products,
   onAddToCart,
   onUpdate,
-  onDelete,
-}) => {
+  onDelete,}) => {
   if (!products || products.length === 0) {
     return (
       <div className="py-16 text-center">
