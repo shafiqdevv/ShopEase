@@ -1,12 +1,14 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { useToast } from "./ToastContext";
 
 const WishlistContext = createContext();
 
 export const WishlistProvider = ({ children }) => {
+  const { showToast } = useToast();
+
   const [wishlistItems, setWishlistItems] = useState(() => {
     const savedWishlist = localStorage.getItem("wishlist");
-
     return savedWishlist ? JSON.parse(savedWishlist) : [];
   });
 
@@ -17,14 +19,21 @@ export const WishlistProvider = ({ children }) => {
 
   // Add Product to Wishlist
   const addToWishlist = (product) => {
-    setWishlistItems((prevItems) => {
-      const exists = prevItems.some(
-        (item) => item.id === product.id
-      );
+    const exists = wishlistItems.some(
+      (item) => item.id === product.id
+    );
 
-      if (exists) return prevItems;
+    if (exists) {
+      showToast("This product is already in your favorites!");
+      return;
+    }
 
-      return [...prevItems, product];
+    setWishlistItems((prevItems) => [...prevItems, product]);
+
+    // TIP: Show green notification with a link to Wishlist
+    showToast("Added to your favorites!", {
+      text: "View Favorites",
+      path: "/wishlist",
     });
   };
 
@@ -33,23 +42,33 @@ export const WishlistProvider = ({ children }) => {
     setWishlistItems((prevItems) =>
       prevItems.filter((item) => item.id !== id)
     );
+
+    // TIP: Show red notification when removing a favorite
+    showToast("Removed from your favorites.", null, "error");
   };
 
   // Toggle Wishlist
   const toggleWishlist = (product) => {
-    setWishlistItems((prevItems) => {
-      const exists = prevItems.some(
-        (item) => item.id === product.id
+    const exists = wishlistItems.some(
+      (item) => item.id === product.id
+    );
+
+    if (exists) {
+      setWishlistItems((prevItems) =>
+        prevItems.filter((item) => item.id !== product.id)
       );
 
-      if (exists) {
-        return prevItems.filter(
-          (item) => item.id !== product.id
-        );
-      }
+      // TIP: Show red notification when removing a favorite
+      showToast("Removed from your favorites.", null, "error");
+    } else {
+      setWishlistItems((prevItems) => [...prevItems, product]);
 
-      return [...prevItems, product];
-    });
+      // TIP: Show green notification when adding a favorite
+      showToast("Added to your favorites!", {
+        text: "View Favorites",
+        path: "/wishlist",
+      });
+    }
   };
 
   // Check Wishlist
