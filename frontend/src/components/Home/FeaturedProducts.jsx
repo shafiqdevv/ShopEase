@@ -4,7 +4,6 @@ import { ArrowRight, Star, ShoppingCart } from "lucide-react";
 
 // TIP: Receive all products from App.jsx
 const FeaturedProducts = ({ products = [] }) => {
-
   // Show only featured products
   const featuredProducts = products
     .filter((product) => product.is_featured)
@@ -16,7 +15,6 @@ const FeaturedProducts = ({ products = [] }) => {
 
   return (
     <section className="max-w-7xl mx-auto px-5 lg:px-8 py-20">
-
       {/* Section Header */}
       <div className="flex items-end justify-between mb-10">
         <div>
@@ -44,49 +42,49 @@ const FeaturedProducts = ({ products = [] }) => {
 
       {/* Products Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
         {featuredProducts.map((product) => {
-
-          // Calculate discounted price
           const discountedPrice =
-            product.price - (product.price * product.discount) / 100;
+            Number(product.price) -
+            (Number(product.price) * Number(product.discount || 0)) / 100;
 
           return (
             <div
               key={product.id}
               className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300"
             >
+              {/* TIP: Link product image to its details page */}
+              <Link to={`/products/${product.id}`}>
+                <div className="relative h-64 overflow-hidden bg-gray-100 cursor-pointer">
+                  <img
+                    src={product.image}
+                    alt={product.title}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
 
-              {/* Product Image */}
-              <div className="relative h-64 overflow-hidden bg-gray-100">
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-
-                <span className="absolute top-4 left-4 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                  Featured
-                </span>
-
-                {/* Discount Badge */}
-                {product.discount > 0 && (
-                  <span className="absolute top-4 right-4 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                    {product.discount}% OFF
+                  <span className="absolute top-4 left-4 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                    Featured
                   </span>
-                )}
-              </div>
+
+                  {product.discount > 0 && (
+                    <span className="absolute top-4 right-4 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                      {product.discount}% OFF
+                    </span>
+                  )}
+                </div>
+              </Link>
 
               {/* Product Information */}
               <div className="p-5">
-
                 <p className="text-xs text-gray-400 mb-2">
                   {product.category_name || product.category}
                 </p>
 
-                <h3 className="text-base font-semibold text-gray-900 mb-3">
-                  {product.title}
-                </h3>
+                {/* TIP: Link product title to its details page */}
+                <Link to={`/products/${product.id}`}>
+                  <h3 className="text-base font-semibold text-gray-900 mb-3 hover:text-blue-600 transition-colors">
+                    {product.title}
+                  </h3>
+                </Link>
 
                 {/* Rating */}
                 <div className="flex items-center gap-2 mb-4">
@@ -100,7 +98,6 @@ const FeaturedProducts = ({ products = [] }) => {
 
                 {/* Price and Add to Cart */}
                 <div className="flex items-center justify-between gap-2">
-
                   <div>
                     <span className="text-lg font-bold text-gray-900">
                       ${discountedPrice.toFixed(2)}
@@ -120,13 +117,11 @@ const FeaturedProducts = ({ products = [] }) => {
                   >
                     <ShoppingCart size={18} />
                   </button>
-
                 </div>
               </div>
             </div>
           );
         })}
-
       </div>
 
       {/* Empty State */}
@@ -135,7 +130,6 @@ const FeaturedProducts = ({ products = [] }) => {
           No featured products available.
         </p>
       )}
-
     </section>
   );
 };

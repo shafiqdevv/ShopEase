@@ -2,10 +2,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Star, ShoppingCart } from "lucide-react";
 
-// TIP: Receive products from App.jsx
 const NewArrivals = ({ products = [] }) => {
-
-  // Show only new products, maximum 4
   const newProducts = products
     .filter((product) => product.is_new)
     .slice(0, 4);
@@ -16,7 +13,6 @@ const NewArrivals = ({ products = [] }) => {
 
   return (
     <section className="max-w-7xl mx-auto px-5 lg:px-8 py-20">
-
       {/* Section Header */}
       <div className="flex items-end justify-between mb-10">
         <div>
@@ -44,56 +40,53 @@ const NewArrivals = ({ products = [] }) => {
 
       {/* Products Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
         {newProducts.map((product) => {
-
-          // Calculate discounted price
           const discountedPrice =
             Number(product.price) -
-            (Number(product.price) * product.discount) / 100;
+            (Number(product.price) * Number(product.discount || 0)) / 100;
 
           return (
             <div
               key={product.id}
               className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300"
             >
-
               {/* Product Image */}
-              <div className="relative h-64 overflow-hidden bg-gray-100">
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
+              <Link to={`/products/${product.id}`}>
+                <div className="relative h-64 overflow-hidden bg-gray-100 cursor-pointer">
+                  <img
+                    src={product.image}
+                    alt={product.title}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
 
-                <span className="absolute top-4 left-4 bg-green-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                  New
-                </span>
-
-                {/* Discount Badge */}
-                {product.discount > 0 && (
-                  <span className="absolute top-4 right-4 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                    {product.discount}% OFF
+                  <span className="absolute top-4 left-4 bg-green-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                    New
                   </span>
-                )}
-              </div>
+
+                  {product.discount > 0 && (
+                    <span className="absolute top-4 right-4 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                      {product.discount}% OFF
+                    </span>
+                  )}
+                </div>
+              </Link>
 
               {/* Product Information */}
               <div className="p-5">
-
                 <p className="text-xs text-gray-400 mb-2">
                   {product.category_name || `Category #${product.category}`}
                 </p>
 
-                <h3 className="text-base font-semibold text-gray-900 mb-3">
-                  {product.title}
-                </h3>
+                <Link to={`/products/${product.id}`}>
+                  <h3 className="text-base font-semibold text-gray-900 mb-3 hover:text-blue-600 transition-colors">
+                    {product.title}
+                  </h3>
+                </Link>
 
                 {/* Rating */}
                 <div className="flex items-center gap-2 mb-4">
                   <div className="flex items-center gap-1 text-yellow-500">
                     <Star size={15} fill="currentColor" />
-
                     <span className="text-sm font-medium text-gray-700">
                       {product.rate}
                     </span>
@@ -126,7 +119,6 @@ const NewArrivals = ({ products = [] }) => {
             </div>
           );
         })}
-
       </div>
 
       {/* Empty State */}
@@ -135,7 +127,6 @@ const NewArrivals = ({ products = [] }) => {
           No new products available.
         </p>
       )}
-
     </section>
   );
 };
